@@ -47,7 +47,7 @@ echo -e "\n🐳 Starting Kafka Docker-Compose stack..."
 echo -e "\n⏳ Waiting for Kafka Connect..."
 CONNECT_URL=http://localhost:8083/connectors
 while [ $(curl -s -o /dev/null -w %{http_code} ${CONNECT_URL}) != 200 ]; do
-  echo -e $(date) "\tKafka Connect HTTP state: " $(curl -k -s -o /dev/null -w %{http_code} ${CONNECT_URL}) " (waiting for 200)"
+  echo -e $(date) "\tKafka Connect HTTP state: " $(curl -s -o /dev/null -w %{http_code} ${CONNECT_URL}) " (waiting for 200)"
   sleep 2
 done
 echo -e "\n 🚀 Woohoo! Kafka Connect is up! ($CONNECT_URL)"
