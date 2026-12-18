@@ -54,7 +54,8 @@ public final class KafkaFileObjectStateBackingStoreConfig extends AbstractConfig
         rejectRemoteTokenEndpoints(originals);
     }
 
-    // CVE-2025-27817: kafka-clients < 3.9.1 reads files/URLs named by these SASL settings.
+    // Kafka clients read any file or URL these SASL settings name (3.9.x allows all by default), and the
+    // connector config reaches the status-storage clients, so connector users must not set them.
     private static final List<String> FORBIDDEN_CLIENT_CONFIGS = List.of(
             "sasl.oauthbearer.token.endpoint.url",
             "sasl.oauthbearer.jwks.endpoint.url"
