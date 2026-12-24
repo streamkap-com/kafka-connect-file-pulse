@@ -67,8 +67,7 @@ public final class KafkaFileObjectStateBackingStoreConfig extends AbstractConfig
             if (!name.startsWith(TASKS_FILE_STATUS_STORAGE_PREFIX)) continue;
             for (String forbidden : FORBIDDEN_CLIENT_CONFIGS) {
                 if (name.endsWith(forbidden)) {
-                    throw new ConfigException(name, originals.get(key),
-                            "'" + forbidden + "' is not allowed in the file status storage client configuration");
+                    throw new ConfigException("'" + name + "' is not allowed in the file status storage client configuration");
                 }
             }
         }

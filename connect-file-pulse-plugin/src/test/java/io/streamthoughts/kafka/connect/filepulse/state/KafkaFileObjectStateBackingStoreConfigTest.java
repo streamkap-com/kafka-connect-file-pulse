@@ -139,12 +139,17 @@ class KafkaFileObjectStateBackingStoreConfigTest {
     void should_reject_sasl_oauthbearer_endpoint_urls_given_any_client_prefix() {
         for (String prefix : new String[]{"", "consumer.", "producer.", "admin."}) {
             for (String key : new String[]{"sasl.oauthbearer.token.endpoint.url", "sasl.oauthbearer.jwks.endpoint.url"}) {
+                var name = "tasks.file.status.storage." + prefix + key;
+                var endpoint = "file:///test/private-endpoint";
                 var props = Map.<String, Object>of(
                         KafkaFileObjectStateBackingStoreConfig.TASKS_FILE_STATUS_STORAGE_NAME_CONFIG, "???",
                         KafkaFileObjectStateBackingStoreConfig.TASKS_FILE_STATUS_STORAGE_BOOTSTRAP_SERVERS_CONFIG, "???",
-                        "tasks.file.status.storage." + prefix + key, "file:///etc/passwd"
+                        name, endpoint
                 );
-                Assertions.assertThrows(ConfigException.class, () -> new KafkaFileObjectStateBackingStoreConfig(props));
+                var error = Assertions.assertThrows(ConfigException.class,
+                        () -> new KafkaFileObjectStateBackingStoreConfig(props));
+                Assertions.assertTrue(error.getMessage().contains(name));
+                Assertions.assertFalse(error.getMessage().contains(endpoint));
             }
         }
     }
