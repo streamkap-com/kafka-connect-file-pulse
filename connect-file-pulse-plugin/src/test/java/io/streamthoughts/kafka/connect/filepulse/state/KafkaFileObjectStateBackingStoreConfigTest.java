@@ -9,6 +9,7 @@ package io.streamthoughts.kafka.connect.filepulse.state;
 import java.util.Map;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.producer.ProducerConfig;
+import org.apache.kafka.common.config.ConfigException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -132,5 +133,24 @@ class KafkaFileObjectStateBackingStoreConfigTest {
 
         // THEN
         Assertions.assertTrue(enable);
+    }
+
+    @Test
+    void should_reject_sasl_oauthbearer_endpoint_urls_given_any_client_prefix() {
+        for (String prefix : new String[]{"", "consumer.", "producer.", "admin."}) {
+            for (String key : new String[]{"sasl.oauthbearer.token.endpoint.url", "sasl.oauthbearer.jwks.endpoint.url"}) {
+                var name = "tasks.file.status.storage." + prefix + key;
+                var endpoint = "file:///test/private-endpoint";
+                var props = Map.<String, Object>of(
+                        KafkaFileObjectStateBackingStoreConfig.TASKS_FILE_STATUS_STORAGE_NAME_CONFIG, "???",
+                        KafkaFileObjectStateBackingStoreConfig.TASKS_FILE_STATUS_STORAGE_BOOTSTRAP_SERVERS_CONFIG, "???",
+                        name, endpoint
+                );
+                var error = Assertions.assertThrows(ConfigException.class,
+                        () -> new KafkaFileObjectStateBackingStoreConfig(props));
+                Assertions.assertTrue(error.getMessage().contains(name));
+                Assertions.assertFalse(error.getMessage().contains(endpoint));
+            }
+        }
     }
 }

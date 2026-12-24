@@ -8,11 +8,13 @@ package io.streamthoughts.kafka.connect.filepulse.state;
 
 import io.streamthoughts.kafka.connect.filepulse.internal.KafkaUtils;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.apache.kafka.clients.CommonClientConfigs;
 import org.apache.kafka.common.config.AbstractConfig;
 import org.apache.kafka.common.config.ConfigDef;
+import org.apache.kafka.common.config.ConfigException;
 
 public final class KafkaFileObjectStateBackingStoreConfig extends AbstractConfig {
 
@@ -49,6 +51,26 @@ public final class KafkaFileObjectStateBackingStoreConfig extends AbstractConfig
      */
     public KafkaFileObjectStateBackingStoreConfig(final Map<?, ?> originals) {
         super(configDef(), originals, false);
+        rejectRemoteTokenEndpoints(originals);
+    }
+
+    // Kafka clients read any file or URL these SASL settings name (3.9.x allows all by default), and the
+    // connector config reaches the status-storage clients, so connector users must not set them.
+    private static final List<String> FORBIDDEN_CLIENT_CONFIGS = List.of(
+            "sasl.oauthbearer.token.endpoint.url",
+            "sasl.oauthbearer.jwks.endpoint.url"
+    );
+
+    private static void rejectRemoteTokenEndpoints(final Map<?, ?> originals) {
+        for (Object key : originals.keySet()) {
+            final String name = String.valueOf(key);
+            if (!name.startsWith(TASKS_FILE_STATUS_STORAGE_PREFIX)) continue;
+            for (String forbidden : FORBIDDEN_CLIENT_CONFIGS) {
+                if (name.endsWith(forbidden)) {
+                    throw new ConfigException("'" + name + "' is not allowed in the file status storage client configuration");
+                }
+            }
+        }
     }
 
     public boolean getTaskStorageConsumerEnabled() {
